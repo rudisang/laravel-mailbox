@@ -87,7 +87,7 @@ jobs:
           extensions: dom, curl, libxml, mbstring, fileinfo, pdo, pdo_sqlite, sqlite3, intl, xmlwriter
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
