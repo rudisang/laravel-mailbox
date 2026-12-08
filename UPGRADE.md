@@ -10,7 +10,7 @@ The mailbox store contains disposable local-development captures, not applicatio
 
 ## v0.2.1
 
-No code changes. This release requires `symfony/mime` and `symfony/mailer` 7.4.12+ or 8.0.12+, the first releases with fixes for CVE-2026-45067, CVE-2026-45070, and CVE-2026-45068. Symfony 7.2 and 7.3 are end-of-life and did not receive those fixes.
+No breaking changes. The mailbox UI now shows capture times in your application's timezone instead of UTC, with nothing to configure. This release requires `symfony/mime` and `symfony/mailer` 7.4.12+ or 8.0.12+, the first releases with fixes for CVE-2026-45067, CVE-2026-45070, and CVE-2026-45068. Symfony 7.2 and 7.3 are end-of-life and did not receive those fixes.
 
 If your application has older Symfony versions locked, let Composer move them together with the package:
 

@@ -74,7 +74,7 @@
             </div>
 
             <dl class="mb-meta">
-                <div><dt>Captured</dt><dd><time datetime="{{ $record->capturedAt }}">{{ \Illuminate\Support\Carbon::parse($record->capturedAt)->format('j M Y H:i:s') }}</time></dd></div>
+                <div><dt>Captured</dt><dd><time datetime="{{ $record->capturedAt }}">{{ \Illuminate\Support\Carbon::parse($record->capturedAt)->setTimezone(config('app.timezone'))->format('j M Y H:i:s') }}</time></dd></div>
                 <div><dt>Size</dt><dd>{{ $mailboxBytes($record->rawBytes) }}</dd></div>
                 <div><dt>Mailer</dt><dd>{{ $record->mailer ?? 'Unknown' }}</dd></div>
                 <div><dt>Namespace</dt><dd class="mb-mono">{{ $record->namespace ?? 'None' }}</dd></div>
