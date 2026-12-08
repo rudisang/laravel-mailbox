@@ -1,5 +1,5 @@
 @php($mailboxTime = function (string $value): string {
-    $moment = \Illuminate\Support\Carbon::parse($value);
+    $moment = \Illuminate\Support\Carbon::parse($value)->setTimezone(config('app.timezone'));
 
     if ($moment->isToday()) {
         return 'Today '.$moment->format('H:i');

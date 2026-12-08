@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Rudisang\Mailbox\MailboxServiceProvider;
@@ -32,6 +33,23 @@ it('returns fragments for partial requests', function () {
         ->assertDontSee('<html', false);
     $this->get('/_mailbox/messages/'.$id)->assertOk()->assertSee('<html', false);
     expect(app(MessageStore::class)->find($id)->isRead())->toBeTrue();
+});
+
+it('shows when a message was captured in the app timezone', function () {
+    config(['app.timezone' => 'Africa/Gaborone']);
+    $id = mailboxCapture('Zoned');
+    mailboxStore()->pdo()->exec("UPDATE messages SET captured_at = '2026-12-08T10:30:42Z'");
+    $this->travelTo(CarbonImmutable::parse('2026-12-08 13:00:00', 'Africa/Gaborone'));
+
+    $this->get('/_mailbox?partial=list')
+        ->assertOk()
+        ->assertSee('Today 12:30')
+        ->assertDontSee('Today 10:30');
+
+    $this->get('/_mailbox/messages/'.$id.'?partial=detail')
+        ->assertOk()
+        ->assertSee('8 Dec 2026 12:30:42')
+        ->assertDontSee('8 Dec 2026 10:30:42');
 });
 
 it('renders the progressive enhancement DOM contract', function () {
