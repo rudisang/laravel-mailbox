@@ -40,11 +40,11 @@ composer test:unit   # Pest (parallel)
 composer test        # everything above
 ```
 
-The browser suite (sandbox containment, keyboard, responsive, accessibility) needs Node and Playwright:
+The browser suite (sandbox containment, keyboard, responsive, accessibility) needs Node 22.12+ and Playwright.
 
 ```bash
 cd tests/Browser
-npm install
+npm ci
 npx playwright install chromium webkit
 npm test
 ```
