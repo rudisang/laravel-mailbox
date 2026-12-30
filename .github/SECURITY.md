@@ -23,7 +23,7 @@ Captured email is hostile input and may also contain secrets. Laravel Mailbox is
 
 - The package is a `require-dev` local/testing tool. Its fail-closed guard returns 404 for disallowed routes and makes the transport throw. `production` is refused even if configured as an allowed environment.
 - Email HTML never enters the mailbox page DOM. It is rendered in a separate opaque-origin iframe with an empty-token sandbox.
-- Active markup and author-controlled resource or navigation attributes are removed at response time. A restrictive preview CSP blocks scripts, connections, forms, frames, objects, fonts, and remote resource fetches; only bounded data images and package-generated part URLs for the same message may render.
+- Active markup and author-controlled resource or navigation attributes are removed at response time. A restrictive preview CSP blocks scripts, connections, forms, frames, objects, fonts, and remote resource fetches. Images are limited to bounded data URLs and package-generated part URLs for the same message. The preview can create data URLs from verified local raster files under the public directory or its linked public disk. It checks canonical paths and limits the file count and total bytes.
 - Preview responses disable referrers, MIME sniffing, and caching. The workbench has its own restrictive CSP.
 - Attachments are addressed by opaque IDs. Only allowlisted raster bytes may display inline; everything else is downloaded as `application/octet-stream` with a hardened filename and `nosniff`.
 - Links are neutralized in the preview. Canonical `http`, `https`, and `mailto` destinations may be opened only by a deliberate click from the separate Links tab.

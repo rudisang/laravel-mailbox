@@ -45,7 +45,7 @@ final class HtmlPreviewSanitizer
     /**
      * @param  array<string, string>  $cidMap
      */
-    public function sanitize(string $html, array $cidMap, string $partUrlBase): PreviewResult
+    public function sanitize(string $html, array $cidMap, string $partUrlBase, ?PublicImages $images = null): PreviewResult
     {
         $truncated = false;
 
@@ -58,6 +58,7 @@ final class HtmlPreviewSanitizer
         $removed = array_fill_keys([...self::COUNTED_ELEMENTS, 'meta_refresh', 'event_handlers', 'javascript_urls', 'style_blocks_kept'], 0);
         $links = [];
         $remoteImages = [];
+        $dataImages = [];
         $trackingPixels = 0;
         $styles = [];
 
@@ -152,6 +153,8 @@ final class HtmlPreviewSanitizer
                     ];
                 }
 
+                $dataUri = null;
+
                 if ($name === 'src' && strtolower($element->tagName) === 'img') {
                     if ($scheme === 'cid') {
                         $contentId = substr($decoded, 4);
@@ -165,9 +168,13 @@ final class HtmlPreviewSanitizer
 
                         if (preg_match('#^data:image/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/=\s]+)$#', $decoded, $dataMatch) === 1
                             && strlen($dataMatch[2]) <= 700000) {
-                            $element->setAttribute('data-mailbox-data', preg_replace('/\s+/', '', $decoded) ?? '');
+                            $dataUri = preg_replace('/\s+/', '', $decoded);
                         }
-                    } elseif ($scheme === 'http' || $scheme === 'https') {
+                    } elseif (in_array($scheme, ['', 'http', 'https'], true)) {
+                        $dataUri = $images?->dataUri($value);
+                    }
+
+                    if ($scheme === 'http' || $scheme === 'https') {
                         $remoteImages[] = $decoded;
                         $width = $element->getAttribute('width');
                         $height = $element->getAttribute('height');
@@ -180,6 +187,15 @@ final class HtmlPreviewSanitizer
                             $trackingPixels++;
                         }
                     }
+                } elseif ($name === 'background' && in_array($element->tagName, ['table', 'tr', 'th', 'td'], true)) {
+                    $dataUri = $images?->dataUri($value);
+                }
+
+                // Only carry a short reference through the HTML round trip.
+                if ($dataUri !== null) {
+                    $key = 'image-'.count($dataImages);
+                    $element->setAttribute('data-mailbox-data', $key);
+                    $dataImages[$key] = $dataUri;
                 }
 
                 $element->removeAttribute($attribute->name);
@@ -206,7 +222,7 @@ final class HtmlPreviewSanitizer
             ->allowAttribute('class', '*')
             ->allowAttribute('style', '*')
             ->allowAttribute('data-mailbox-part', 'img')
-            ->allowAttribute('data-mailbox-data', 'img')
+            ->allowAttribute('data-mailbox-data', ['img', 'table', 'tr', 'th', 'td'])
             ->allowLinkSchemes([])
             ->allowMediaSchemes([])
             ->allowRelativeLinks(false)
@@ -230,22 +246,34 @@ final class HtmlPreviewSanitizer
             }
         }
 
-        foreach (iterator_to_array($outXpath->query('//img[@data-mailbox-data]') ?: []) as $image) {
+        foreach (iterator_to_array($outXpath->query('//*[@data-mailbox-data]') ?: []) as $image) {
             if (! $image instanceof DOMElement) {
                 continue;
             }
 
-            $data = $image->getAttribute('data-mailbox-data');
+            $key = $image->getAttribute('data-mailbox-data');
             $image->removeAttribute('data-mailbox-data');
 
-            if (preg_match('#^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$#', $data) === 1) {
-                $image->setAttribute('src', $data);
+            if (isset($dataImages[$key])) {
+                $image->setAttribute($image->tagName === 'img' ? 'src' : 'background', $dataImages[$key]);
+                unset($dataImages[$key]);
             }
         }
 
         foreach (iterator_to_array($outXpath->query('//a') ?: []) as $anchor) {
             if ($anchor instanceof DOMElement) {
                 $anchor->setAttribute('title', 'Link neutralised in preview — see the Links tab');
+            }
+        }
+
+        $css = implode("\n", $styles);
+
+        if ($images !== null) {
+            $css = $images->inlineCss($css);
+            foreach ($outXpath->query('//*[@style]') ?: [] as $element) {
+                if ($element instanceof DOMElement) {
+                    $element->setAttribute('style', $images->inlineCss($element->getAttribute('style')));
+                }
             }
         }
 
@@ -258,7 +286,7 @@ final class HtmlPreviewSanitizer
             }
         }
 
-        $css = str_ireplace('</style', '<\/style', implode("\n", $styles));
+        $css = str_ireplace('</style', '<\/style', $css);
         $document = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'.$css.'</style></head><body>'.$final.'</body></html>';
 
         return new PreviewResult(

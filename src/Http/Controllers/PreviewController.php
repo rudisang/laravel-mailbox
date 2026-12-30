@@ -6,6 +6,7 @@ namespace Rudisang\Mailbox\Http\Controllers;
 
 use Rudisang\Mailbox\Http\MessagePresenter;
 use Rudisang\Mailbox\Security\HtmlPreviewSanitizer;
+use Rudisang\Mailbox\Security\PublicImages;
 use Rudisang\Mailbox\Storage\MessageStore;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,7 +22,7 @@ final class PreviewController
         private readonly HtmlPreviewSanitizer $sanitizer,
     ) {}
 
-    public function html(string $id): Response
+    public function html(string $id, PublicImages $images): Response
     {
         $record = $this->store->find($id);
 
@@ -44,7 +45,7 @@ final class PreviewController
         }
 
         $partsPrefix = $this->partsPrefix($record->id);
-        $preview = $this->sanitizer->sanitize($html, $cidMap, rtrim($partsPrefix, '/'));
+        $preview = $this->sanitizer->sanitize($html, $cidMap, rtrim($partsPrefix, '/'), $images);
 
         return response($preview->document, 200, $this->headers($partsPrefix));
     }

@@ -71,7 +71,7 @@ final class Diagnostics
             }
 
             if ($preview->remoteImages !== []) {
-                self::add($results, 'html.remote_images', 'info', 'Remote images were blocked.', $preview->remoteImages);
+                self::add($results, 'html.remote_images', 'info', 'Network requests for images were blocked. The preview can display local copies.', $preview->remoteImages);
             }
 
             if ($preview->links !== []) {

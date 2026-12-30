@@ -17,7 +17,7 @@
 </head>
 <body>
   <div class="hero">
-    <img src="https://cdn.example.com/logo-dark.png" width="120" alt="Acme">
+    <img src="{{ secure_asset('images/mailbox.png') }}" width="80" height="80" alt="Acme">
     <h1>August product update</h1>
     <p>Dark mode. Faster search. Keyboard everything.</p>
   </div>

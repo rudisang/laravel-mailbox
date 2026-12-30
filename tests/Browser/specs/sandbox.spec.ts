@@ -3,6 +3,30 @@ import { resetAndSeed } from './helpers';
 
 const mailboxPrefix = 'http://127.0.0.1:8787/_mailbox/';
 
+test('the embedded welcome logo can be decoded inside the sandbox', async ({ page }) => {
+  await resetAndSeed(page, '/demo/send/welcome');
+  await page.locator('#mailbox-list a[data-message]').first().click();
+  const logo = page.frameLocator('#tab-html iframe[sandbox]').getByRole('img', { name: 'Acme' });
+  await logo.evaluate((image: HTMLImageElement) => image.decode());
+});
+
+test('an HTTPS site logo renders in the HTTP sandbox without contacting its asset URL', async ({ page }) => {
+  await resetAndSeed(page, '/demo/send/newsletter');
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/images/mailbox.png') || request.url().includes('track.example.com')) {
+      requests.push(request.url());
+    }
+  });
+
+  await page.locator('#mailbox-list a[data-message]').first().click();
+  const preview = page.frameLocator('#tab-html iframe[sandbox]');
+  const logo = preview.getByRole('img', { name: 'Acme' });
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveJSProperty('naturalWidth', 192);
+  expect(requests).toEqual([]);
+});
+
 // The hostile fixture's <style> declares `background: url("https://evil.example.com/css-track.png")`.
 // The preview iframe's response sets `Content-Security-Policy: img-src data: {partsPrefix}`
 // (see PreviewController), so both Chromium and WebKit block that background-image fetch at the

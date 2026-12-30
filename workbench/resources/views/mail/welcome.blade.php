@@ -14,7 +14,7 @@
 </head>
 <body>
   <div class="wrap">
-    <img src="{{ $message->embedData(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAgklEQVR4nO3aMQ0AIBAEQUD4V4wHcJAtKMgU5HLLPZ2ZOmxl2wcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwYQEuJwABbGz0VQAAAABJRU5ErkJggg=='), 'logo.png', 'image/png') }}" width="64" height="64" alt="Acme">
+    <img src="{{ $message->embedData(file_get_contents(\Orchestra\Testbench\workbench_path('resources/images/mailbox.png')), 'logo.png', 'image/png') }}" width="64" height="64" alt="Acme">
     <h1>Welcome aboard, {{ $name }} 👋</h1>
     <p>We're thrilled to have you. Your workspace is ready and your teammates are waiting.</p>
     <p><a class="btn" href="https://acme.test/onboarding?token=abc123">Open your workspace</a></p>
