@@ -15,21 +15,23 @@ final class SecurityHeaders
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        $response = $next($request);
         $route = $request->route();
         $routeName = $route instanceof Route ? $route->getName() : null;
 
         if ($this->isExcludedRoute($routeName)) {
-            return $response;
+            return $next($request);
         }
 
+        $nonce = base64_encode(random_bytes(18));
+        $request->attributes->set('mailbox.script_nonce', $nonce);
+        $response = $next($request);
         $contentType = $response->headers->get('Content-Type') ?? '';
 
         if (! str_starts_with(strtolower($contentType), 'text/html')) {
             return $response;
         }
 
-        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy($nonce));
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
@@ -48,8 +50,8 @@ final class SecurityHeaders
             || in_array($routeName, ['mailbox.part', 'mailbox.raw', 'mailbox.asset'], true);
     }
 
-    private function contentSecurityPolicy(): string
+    private function contentSecurityPolicy(string $nonce): string
     {
-        return "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'";
+        return "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'nonce-{$nonce}'; frame-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'";
     }
 }

@@ -24,6 +24,6 @@
         <p>It was deleted, cleared, or it never reached this mailbox.</p>
         <a class="mb-btn mb-btn--primary" href="{{ route('mailbox.inbox') }}">Back to Mailbox</a>
     </main>
-    <script type="module" src="{{ \Rudisang\Mailbox\Support\Assets::url('mailbox.js') }}"></script>
+    <script type="module" nonce="{{ request()->attributes->get('mailbox.script_nonce') }}" src="{{ \Rudisang\Mailbox\Support\Assets::url('mailbox.js') }}"></script>
 </body>
 </html>

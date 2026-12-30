@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Masterminds\HTML5;
 use Rudisang\Mailbox\MailboxServiceProvider;
 use Rudisang\Mailbox\Storage\MaintenanceLock;
 use Rudisang\Mailbox\Storage\MessageStore;
@@ -18,7 +19,17 @@ it('serves the inbox with security headers', function () {
     $response->assertOk()->assertSee('Inbox subject')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Referrer-Policy', 'no-referrer');
-    expect($response->headers->get('Content-Security-Policy'))->toContain("script-src 'self'")->toContain("frame-src 'self'")->not->toContain('unsafe-inline');
+    $policy = $response->headers->get('Content-Security-Policy');
+    expect($policy)->toContain("frame-src 'self'")->not->toContain('unsafe-inline');
+
+    // A same-origin developer toolbar can be injected after Laravel sends the page.
+    // Its script must not have permission to mount over the mailbox.
+    $script = (new HTML5)->loadHTML($response->getContent())->getElementsByTagName('script')->item(0);
+    $nonce = $script->getAttribute('nonce');
+    expect($nonce)->not->toBeEmpty()
+        ->and($policy)->toContain("script-src 'nonce-{$nonce}';");
+    $next = $this->get('/_mailbox')->assertOk();
+    expect($next->headers->get('Content-Security-Policy'))->not->toContain($nonce);
 });
 
 it('returns fragments for partial requests', function () {

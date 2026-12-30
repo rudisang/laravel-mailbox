@@ -124,6 +124,6 @@
         </div>
     </dialog>
 
-    <script type="module" src="{{ \Rudisang\Mailbox\Support\Assets::url('mailbox.js') }}"></script>
+    <script type="module" nonce="{{ request()->attributes->get('mailbox.script_nonce') }}" src="{{ \Rudisang\Mailbox\Support\Assets::url('mailbox.js') }}"></script>
 </body>
 </html>

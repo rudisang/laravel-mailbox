@@ -6,6 +6,11 @@ All notable changes to `rudisang/laravel-mailbox` will be documented in this fil
 
 Nothing yet.
 
+## v0.2.2 - 2026-12-30
+
+- Fixed an unstyled Herd Studio toolbar covering the mailbox. The inbox, message pages and missing-message page now authorise only the mailbox script with a fresh nonce on each response. Herd Studio remains available elsewhere in the application.
+- Existing captures, sandboxed previews and application settings are unchanged.
+
 ## v0.2.1 - 2026-12-30
 
 - Fixed missing site logos and header backgrounds in HTML previews. Mailbox embeds supported images from the application's public directory and linked public disk. It keeps the sandbox and blocks network requests, including tracking pixels.
