@@ -34,12 +34,11 @@ The promise is a trustworthy view of the email Laravel actually generated: canon
 
 ## Requirements
 
-Laravel Mailbox requires **PHP 8.2+** and supports **Laravel 12 and 13**. Laravel 12 (PHP 8.2–8.5) now receives security fixes only; Laravel 13 (PHP 8.3–8.5) is the actively maintained release. The package uses the Symfony `mailer`/`mime`/`html-sanitizer` components Laravel already ships with, and requires their security-patched releases: `mailer` and `mime` 7.4.12+ or 8.0.12+, `html-sanitizer` 7.4.13+ or 8.0.13+. Both Laravel 12 and 13 accept these versions, so a current `composer update` satisfies them. Development uses Orchestra Testbench 10/11 and Pest 4/5 — running the package's own test suite needs **PHP 8.3+**, even though the package installs and runs on PHP 8.2.
+- Laravel 12.77+ on PHP 8.2–8.5, or Laravel 13.46+ on PHP 8.3–8.6. See [Laravel's support policy](https://laravel.com/docs/13.x/releases#support-policy).
+- The DOM, Fileinfo, Mbstring, PDO, PDO SQLite and XMLWriter PHP extensions.
+- Composer installs `masterminds/html5` 2.15.1+ and patched Symfony Mailer, Mime and HTML Sanitizer releases (7.4.27+, 8.1.15+ or 8.2.2+ in their respective branches).
 
-
-- PHP 8.2 or newer
-- Laravel 12+
-- The DOM, Fileinfo, Mbstring, PDO, PDO SQLite, and XMLWriter PHP extensions
+The package's own test suite needs PHP 8.3+ with Orchestra Testbench 10/11 and Pest 4/5.
 
 ## Installation
 
@@ -155,6 +154,14 @@ Browsers only allow notifications on secure pages. `localhost` and `127.0.0.1` c
 | `]` | Select the next detail tab |
 | `?` | Open shortcut help |
 | `Esc` | Close help or return to the list on a small screen |
+
+## Logos and header images
+
+If your mail uses `<img src="{{ asset('images/logo.png') }}">`, keep the file in `public/images/logo.png`. The preview reads matching local files when you open the message. It also handles relative paths, simple CSS `url(...)` backgrounds and table background attributes. A `public/storage` link must point to the configured public disk.
+
+The preview checks PNG, JPEG, GIF, WebP and BMP files and embeds their bytes in the sandbox. It can match the application URL or Laravel asset URL over HTTP or HTTPS. The total file bytes and number of lookups per preview are capped by `limits.preview_bytes` and `limits.parts`.
+
+External images, dynamic routes and SVG stay blocked. For a logo that travels with the email, use Laravel's [inline attachments](https://laravel.com/docs/13.x/mail#inline-attachments). Diagnostics and email assertions still inspect the original URLs, and the captured MIME stays unchanged.
 
 ## Security model
 

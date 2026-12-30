@@ -10,15 +10,14 @@ The mailbox store contains disposable local-development captures, not applicatio
 
 ## v0.2.1
 
-No breaking changes. The mailbox UI now shows capture times in your application's timezone instead of UTC, with nothing to configure. This release requires `symfony/mime` and `symfony/mailer` 7.4.12+ or 8.0.12+, the first releases with fixes for CVE-2026-45067, CVE-2026-45070, and CVE-2026-45068. Symfony 7.2 and 7.3 are end-of-life and did not receive those fixes.
-
-If your application has older Symfony versions locked, let Composer move them together with the package:
+This patch requires Laravel 12.77+ or 13.46+, `masterminds/html5` 2.15.1+, and Symfony HTML Sanitizer, Mailer and Mime 7.4.27+, 8.1.15+ or 8.2.2+ in their respective branches. If you already require `^0.2`, update the package and its dependencies together and check the resulting application lock file.
 
 ```bash
 composer update rudisang/laravel-mailbox --with-all-dependencies
+composer audit
 ```
 
-Laravel 12 and 13 both allow the patched Symfony versions, so no framework upgrade is needed.
+No migration or configuration change is needed. Existing captures use the improved preview the next time you open them. [Site images](README.md#logos-and-header-images) come from current public files. Inline attachments and raw downloads retain the original message bytes. The mailbox displays capture times in `app.timezone`.
 
 ## v0.2.0
 

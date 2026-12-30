@@ -6,10 +6,12 @@ All notable changes to `rudisang/laravel-mailbox` will be documented in this fil
 
 Nothing yet.
 
-## v0.2.1 - 2026-12-08
+## v0.2.1 - 2026-12-30
 
-- Mailbox UI: the inbox list and the message detail now show capture times in the application's timezone (`app.timezone`) instead of UTC. A message captured at 10:30 UTC in an `Africa/Gaborone` app now reads 12:30, and "Today" and "Yesterday" follow the application's calendar day. The machine-readable `datetime` attribute stays in UTC.
-- Security: raised the minimum `symfony/mime` and `symfony/mailer` versions to `^7.4.12 || ^8.0.12`. Older releases allowed by the previous `^7.2 || ^8.0` constraint are affected by [CVE-2026-45067](https://github.com/advisories/GHSA-qpmx-3rfj-7rhv) (header and SMTP command injection through line breaks in `Address`), [CVE-2026-45070](https://github.com/advisories/GHSA-vqc8-7275-q272) (header injection through MIME parameter names), and [CVE-2026-45068](https://github.com/advisories/GHSA-xx3c-qf5g-hc39) (argument injection in `SendmailTransport`). The vulnerable code is in Symfony, not in this package, and this change touches no Laravel Mailbox source; the package can simply no longer be installed alongside the affected Symfony versions. See [UPGRADE.md](UPGRADE.md#v021) if Composer reports a conflict.
+- Fixed missing site logos and header backgrounds in HTML previews. Mailbox embeds supported images from the application's public directory and linked public disk. It keeps the sandbox and blocks network requests, including tracking pixels.
+- The inbox and message detail now show capture times and calendar days in `app.timezone`. Machine-readable timestamps remain in UTC.
+- Raised the minimum versions for [Laravel](https://github.com/laravel/framework/security/advisories/GHSA-4829-mfp9-g3rr), [Masterminds HTML5](https://github.com/Masterminds/html5-php/security/advisories/GHSA-c8mh-53w2-xfxq), Symfony [HTML Sanitizer](https://symfony.com/cve-2026-151736), [Mailer](https://symfony.com/cve-2026-149610) and [Mime](https://symfony.com/cve-2026-149604) to include security fixes. See the [upgrade guide](UPGRADE.md#v021) for the supported versions.
+- Updated development dependencies, Playwright, axe and GitHub Actions. CI now covers Laravel 13 on PHP 8.6.
 
 ## v0.2.0 - 2026-09-02
 

@@ -101,7 +101,7 @@ You are logged in to GitHub CLI as `rudisang`:
 gh repo create rudisang/laravel-mailbox --public --source=. --remote=origin --push
 ```
 
-The first push runs `.github/workflows/tests.yml`: four Pest combinations (Laravel 12 on PHP 8.3 with lowest dependencies and PHP 8.4 with stable dependencies; Laravel 13 on PHP 8.3 with lowest dependencies and PHP 8.5 with stable dependencies), a PHP 8.2 no-dev install check, Windows, the Playwright browser job, and the quality job (validate, audit, Pint, Larastan, type coverage). Wait for green before tagging.
+The first push runs `.github/workflows/tests.yml`: five Pest combinations (Laravel 12 on PHP 8.3 with lowest dependencies and PHP 8.4 with stable dependencies; Laravel 13 on PHP 8.3 with lowest dependencies and PHP 8.5 and 8.6 with stable dependencies), a PHP 8.2 no-dev install check, Windows, the Playwright browser job, and the quality job (validate, audit, Pint, Larastan, type coverage). Wait for green before tagging.
 
 Repository settings worth doing once: enable Dependabot (config is committed), set `.github/SECURITY.md`'s private vulnerability reporting under *Security → Policy*, and add release-note labels from `.github/release.yml` if you want generated notes.
 
@@ -124,7 +124,8 @@ Composer resolves versions from tags only — `composer.json` deliberately has n
 ### 3e. After publishing
 
 - Follow SemVer from `v0.1.0`; the public API is exactly: `config/mailbox.php`, the three commands (`mailbox:doctor|clear|prune`), `Rudisang\Mailbox\Events\MessageCaptured`, `Rudisang\Mailbox\Mailbox::context()/redactContextUsing()`, `Rudisang\Mailbox\Storage\PartRecord`, `Rudisang\Mailbox\Testing\{InteractsWithMailbox, MailboxTester, CapturedMessage}`, `Rudisang\Mailbox\Exceptions\{CaptureFailedException, MailboxDisabledException, MessageTooLargeException}` and the global `mailbox()` helper. Everything else is `@internal`.
-- Keep the direct Symfony dependencies at or above their patched floors: `symfony/html-sanitizer` at `^7.4.13 || ^8.0.13`, `symfony/mailer` and `symfony/mime` at `^7.4.12 || ^8.0.12`. `composer audit` runs in CI, but it only audits the latest resolution. Composer also refuses to install versions with known advisories, so the "floor" CI jobs silently skip a vulnerable floor instead of failing; when an advisory lands on a direct dependency, raise the constraint by hand.
+- Keep the direct dependencies above the advisory ranges in the [upgrade guide](../UPGRADE.md#v021). Composer skips affected versions during resolution, so a clean audit alone cannot prove that the published version constraints exclude all vulnerable releases.
+
 - Update `CHANGELOG.md` per release; `UPGRADE.md` for breaking changes.
 
 ## 4. Things to know (decisions made on your behalf during the build)
